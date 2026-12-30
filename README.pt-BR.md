@@ -119,7 +119,21 @@ Primeiro confira `~/Documents/IAs` no Finder com **⌘⇧G**. Se já houver proj
 
 ### Aplicativo opcional para macOS
 
-**Escolha uma instalação nova.** Você pode usar o aplicativo sem o Codex. O código em [app/](app/) gera no seu Mac um aplicativo em segundo plano com assinatura local ad hoc. Não distribuímos um binário pré-compilado ou notarizado. Use uma conta comum, sem `sudo`. Se já tiver o organizador, mantenha sua instalação. O instalador recusa um aplicativo, LaunchAgent, estado privado, guia ou índice preexistente.
+#### Imagem de disco para macOS 13 ou superior · Apple Silicon e Intel
+
+**Somente em rascunho.** O Gatekeeper rejeitou esta beta com assinatura local. O download público aguarda assinatura Developer ID e notarização pela Apple. Mantenha as proteções do macOS ativas. Consulte a disponibilidade em [GitHub Releases](https://github.com/masporfirio/organizador-ias/releases).
+
+Para uma **instalação nova** com uma versão verificada, o DMG já inclui o Python. Você não precisa compilar, instalar o Python ou ter uma conta do Codex.
+
+1. Baixe o `.dmg` universal e o arquivo `.sha256` da mesma versão. No Terminal, entre na pasta de download e execute `shasum -a 256 -c Organizador-IAs-1.1.0-beta.1-universal.dmg.sha256`. Continue somente se aparecer `OK`.
+2. Abra a imagem, arraste **Organizador IAs** para **Aplicativos**, ejete o disco e abra a cópia instalada. Se já existir um aplicativo ou perfil, pare e preserve a instalação. Cancele qualquer pedido de substituição.
+3. Digite o nome de uma, duas ou mais IAs, separando os nomes por vírgula, como `LocalAI, ChatGPT`. Marque a opção adicional apenas se quiser atalhos para projetos e skills e cópias elegíveis do Codex e Claude. **Set Up** cria o perfil e as pastas da sua conta.
+4. Revise Downloads e clique em **Run Now**. Conceda apenas o acesso pretendido. Confira o último resultado e `~/Documents/IAs`. Com LocalAI ativo, teste um arquivo `LocalAI-Chat-Sample.md` em Downloads. Espere 60 segundos e execute novamente. Confira a cópia em `LocalAI/Chats/Recebidos` e o original em Downloads.
+5. Depois de um resultado `OK`, **Enable Schedule** ativa a execução no login e a cada cinco minutos. **Disable Schedule** desativa o agendamento. **Done** fecha a janela. Desative o agendamento antes de remover o aplicativo. Preserve o perfil e os arquivos originais.
+
+#### Alternativa para desenvolvedores · compilar o código-fonte
+
+Os passos a seguir se aplicam apenas à versão compilada pelo Terminal, que funciona em segundo plano sem janela. Use uma conta comum e uma instalação nova. Veja como gerar o DMG em [packaging](packaging/).
 
 **1. Confira os requisitos.** No Terminal, na raiz do repositório, confira o Swift e o `/usr/bin/python3` versão 3.9 ou posterior das ferramentas de linha de comando da Apple. Se faltarem, use `xcode-select --install` e repita as verificações. A suíte completa compila um aplicativo temporário e simula o agendamento com dados fictícios.
 

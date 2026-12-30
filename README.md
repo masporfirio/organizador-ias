@@ -119,7 +119,21 @@ First check `~/Documents/IAs` with **⌘⇧G** in Finder. If it already contains
 
 ### Optional macOS application
 
-**Choose a first installation.** You can use the app without Codex. The source in [app/](app/) builds a background application locally. It is signed ad hoc on your Mac. No prebuilt or notarized binary is provided. Use a standard account, without `sudo`. If the organizer is already installed, keep it in place. The installer refuses an existing app, LaunchAgent, private state, guide or index.
+#### Disk image for macOS 13+ · Apple silicon and Intel
+
+**Draft only.** Gatekeeper rejected this locally signed beta. Public downloads are on hold pending Developer ID signing and Apple notarization. Keep macOS protections enabled. Check [GitHub Releases](https://github.com/masporfirio/organizador-ias/releases) for availability.
+
+For a **new installation** from a verified release, the disk image includes Python. You need no compiler, separate runtime or Codex account.
+
+1. Download the universal `.dmg` and its matching `.sha256` file from the same release. In Terminal, go to the download folder and run `shasum -a 256 -c Organizador-IAs-1.1.0-beta.1-universal.dmg.sha256`. Continue only if it reports `OK`.
+2. Open the image, drag **Organizador IAs** to **Applications**, eject the image and open the installed copy. If the app or a profile already exists, stop and keep it. Cancel any replacement prompt.
+3. Enter one, two or more comma-separated AI names, such as `LocalAI, ChatGPT`. Leave the workspace checkbox off unless you want extra project and skill links and eligible Codex and Claude copies. **Set Up** creates the profile and folders in your account.
+4. Review Downloads, then click **Run Now**. Allow only the intended folder access. Check the last result and `~/Documents/IAs`. Try a file named `LocalAI-Chat-Sample.md` with that label enabled. Wait 60 seconds and run again. Check the copy under `LocalAI/Chats/Recebidos` and the original in Downloads.
+5. After an `OK` result, **Enable Schedule** starts runs at login and every five minutes. **Disable Schedule** stops them. **Done** closes the window. Disable scheduling before removing the app. Preserve the profile and original files.
+
+#### Alternative for developers · build from source
+
+The following steps apply only to the source build, which runs in the background without a window. Use a standard account and a fresh installation. See [packaging](packaging/) to rebuild the disk image.
 
 **1. Check requirements.** In Terminal at the repository root, verify that Apple Command Line Tools include Swift and `/usr/bin/python3` version 3.9 or later. If the tools are missing, install them with `xcode-select --install` and repeat the checks. The full test suite compiles a temporary app and simulates scheduling. It uses synthetic files only.
 

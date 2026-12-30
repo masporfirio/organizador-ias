@@ -99,13 +99,14 @@ def verify(bundle):
         raise ValueError("This is not the public app")
 
 
-def install(home, names, native):
+def install(home, names, native, *, prebuilt=False):
     tools = validate(names)
     root = home / "Documents/IAs"
     base = home / BASE
     bundle = home / "Applications" / APP
+    if not prebuilt:
+        check_path(bundle, new=True)
     for target in (
-        bundle,
         base,
         home / AGENT,
         root / "00-Guia.txt",
@@ -120,7 +121,8 @@ def install(home, names, native):
         for part in (root, folder.parent, folder):
             if part.exists() and not part.is_dir():
                 raise ValueError("A file occupies a required directory")
-    build(bundle)
+    if not prebuilt:
+        build(bundle)
     base.mkdir(parents=True)
     for folder in folders:
         folder.mkdir(parents=True, exist_ok=True)
@@ -142,9 +144,9 @@ def install(home, names, native):
     print("Installed. Open the app for one cycle. Scheduling remains off.")
 
 
-def schedule(home, enable):
+def schedule(home, enable, *, desktop=None):
     path = home / AGENT
-    app = home / "Applications" / APP
+    app = desktop or home / "Applications" / APP
     check_path(path, new=enable)
     payload = plistlib.dumps(
         dict(
@@ -152,7 +154,8 @@ def schedule(home, enable):
             ProcessType="Background",
             RunAtLoad=True,
             StartInterval=300,
-            ProgramArguments=["/usr/bin/open", "-g", "-W", str(app)],
+            ProgramArguments=([str(app / EXEC), "--background"] if desktop
+                              else ["/usr/bin/open", "-g", "-W", str(app)]),
         )
     )
     domain = f"gui/{os.getuid()}"

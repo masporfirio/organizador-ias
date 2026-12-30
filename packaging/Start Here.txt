@@ -1,0 +1,24 @@
+Organizador IAs 1.1.0 beta 1  •  macOS 13+  •  Apple silicon & Intel
+
+English
+First installation only. If you already have the app, cancel any replacement prompt.
+Drag Organizador IAs to Applications, eject the disk and open the installed copy.
+Choose one or more AI names. Click Set Up, then Run Now. Scheduling is optional.
+This beta has a local signature and no Apple notarization. If macOS blocks it,
+stop and keep your security settings in place.
+
+Português
+Somente para uma instalação nova. Se já tiver o aplicativo, cancele a substituição.
+Arraste o Organizador IAs para Aplicativos, ejete o disco e abra a cópia instalada.
+Escolha uma ou mais IAs. Clique em Set Up e depois em Run Now. O agendamento é opcional.
+Esta beta tem assinatura local e não foi notarizada pela Apple. Se o macOS bloquear
+a abertura, pare e mantenha as proteções do sistema.
+
+Deutsch
+Nur zur Erstinstallation. Eine vorhandene App bitte nicht ersetzen.
+Ziehe Organizador IAs in Programme, wirf das Image aus und öffne die installierte App.
+Wähle eine oder mehrere KIs. Klicke auf Set Up und dann auf Run Now. Der Zeitplan ist optional.
+Diese Beta ist lokal signiert und nicht von Apple notarisiert. Wenn macOS den Start
+blockiert, brich ab und behalte die Sicherheitseinstellungen bei.
+
+https://github.com/masporfirio/organizador-ias

@@ -119,7 +119,21 @@ Prüfe zuerst `~/Documents/IAs` im Finder mit **⌘⇧G**. Prüfe bei bestehende
 
 ### Optionale macOS-App
 
-**Neuinstallation wählen.** Die App funktioniert auch ohne Codex. Aus dem [Quellcode](app/) entsteht auf deinem Mac eine lokal ad hoc signierte Hintergrund-App. Es gibt keine vorkompilierte oder notarisierte Binärdatei. Verwende ein normales Konto ohne `sudo`. Behalte vorhandene Installationen bei. Das Programm bricht ab, falls App, LaunchAgent, Statusordner, Anleitung oder Index schon existieren.
+#### Disk-Image für macOS 13 oder höher · Apple Silicon und Intel
+
+**Nur als Entwurf.** Gatekeeper hat diese lokal signierte Beta abgelehnt. Der öffentliche Download wartet auf die Developer-ID-Signatur und die Notarisierung durch Apple. Lass die Schutzfunktionen von macOS aktiviert. Prüfe die Verfügbarkeit auf [GitHub Releases](https://github.com/masporfirio/organizador-ias/releases).
+
+Für eine **Neuinstallation** mit einer geprüften Version enthält das DMG bereits Python. Du brauchst weder einen Compiler noch eine separate Python-Installation oder ein Codex-Konto.
+
+1. Lade die universelle `.dmg`-Datei und die passende `.sha256`-Datei aus derselben Version herunter. Wechsle im Terminal in den Download-Ordner und führe `shasum -a 256 -c Organizador-IAs-1.1.0-beta.1-universal.dmg.sha256` aus. Fahre nur bei `OK` fort.
+2. Öffne das Image, ziehe **Organizador IAs** nach **Programme**, wirf das Image aus und öffne die installierte Kopie. Falls bereits eine App oder ein Profil existiert, behalte die Installation und brich jeden Ersetzungsvorgang ab.
+3. Gib eine, zwei oder mehr KIs durch Kommas getrennt ein, etwa `LocalAI, ChatGPT`. Aktiviere das Kontrollkästchen nur für zusätzliche Projekt- und Skill-Verknüpfungen und passende Kopien aus Codex und Claude. **Set Up** legt dein Profil und die Ordner an.
+4. Prüfe Downloads und klicke auf **Run Now**. Erlaube nur die gewünschten Ordnerzugriffe. Prüfe das Ergebnis und `~/Documents/IAs`. Lege bei aktivem LocalAI eine Datei `LocalAI-Chat-Sample.md` in Downloads ab. Warte 60 Sekunden und starte erneut. Prüfe die Kopie in `LocalAI/Chats/Recebidos` und das Original in Downloads.
+5. Nach einem `OK` startet **Enable Schedule** die Ausführung bei der Anmeldung und alle fünf Minuten. **Disable Schedule** beendet den Zeitplan. **Done** schließt das Fenster. Deaktiviere den Zeitplan vor der Deinstallation. Bewahre das Profil und die Originaldateien auf.
+
+#### Alternative für Entwickler · aus dem Quellcode kompilieren
+
+Die folgenden Schritte gelten nur für die im Terminal kompilierte Version, die ohne Fenster im Hintergrund läuft. Verwende ein normales Konto und eine Neuinstallation. Die Anleitung für das Disk-Image findest du in [packaging](packaging/).
 
 **1. Voraussetzungen prüfen.** Prüfe im Terminal im Stammverzeichnis des Repositorys, ob die Apple Command Line Tools Swift und `/usr/bin/python3` ab Version 3.9 enthalten. Fehlen die Werkzeuge, installiere sie mit `xcode-select --install` und prüfe erneut. Die vollständige Testsuite kompiliert eine temporäre App und simuliert die Zeitplanung mit Testdaten.
 
