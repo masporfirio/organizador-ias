@@ -68,3 +68,73 @@ class Desktop(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.command("disable")
             self.assertEqual(path.read_bytes(), plistlib.dumps(job))
+
+    def test_total_is_a_live_inventory(self):
+        import os
+        import time
+
+        self.assertEqual(self.command("setup", "no", "LocalAI, Claude-Code")["total"], 0)
+        source = self.home / "Downloads/LocalAI-Chat-Sample.md"
+
+        def seed(text):
+            source.write_text(text)
+            os.utime(source, (time.time() - 150,) * 2)
+
+        seed("original")
+        first = self.command("run")
+        self.assertEqual(first["total"], 1)
+        self.assertNotEqual(first["counts"]["registros"], 1)
+        repeat = self.command("run")
+        self.assertEqual((repeat["total"], repeat["counts"]["copias_novas"]), (1, 0))
+        dest = self.home / "Documents/IAs/LocalAI/Chats/Recebidos" / source.name
+        dest.unlink()
+        self.assertEqual(self.command("status")["total"], 0)
+        restored = self.command("run")
+        self.assertEqual((restored["total"], restored["counts"]["copias_recuperadas"]), (1, 1))
+        seed("new version")
+        self.assertEqual(self.command("run")["total"], 2)
+        self.assertEqual(dest.read_text(), "original")
+        source.unlink()
+        self.assertEqual(self.command("status")["total"], 2)
+
+    def test_total_ignores_links_folders_and_unconfigured_tools(self):
+        self.command("setup", "no", "Alpha, Beta")
+        root = self.home / "Documents/IAs"
+        for tool in ("Alpha", "Beta", "Gamma"):
+            folder = root / tool / "Trabalhos/Recebidos"
+            folder.mkdir(parents=True)
+            (folder / "sample.txt").write_text("ok")
+            (folder / ".hidden").touch()
+            (folder / "sub").mkdir()
+            (folder / "sub/nested.txt").touch()
+            (folder / "link").symlink_to(folder / "sample.txt")
+        (root / "Alpha/Chats/Recebidos").symlink_to(folder)
+        self.assertEqual(self.command("status")["total"], 2)
+        with patch.object(desktop.os, "listdir", side_effect=PermissionError()):
+            self.assertIsNone(self.command("status")["total"])
+
+    def test_background_skips_visual_inventory(self):
+        self.command("setup", "no", "Demo")
+        with patch.object(desktop, "organized_count") as count:
+            self.assertEqual(self.command("background"), {})
+            count.assert_not_called()
+        self.assertTrue(self.command("status")["status"].endswith(" OK"))
+
+    def test_localizations(self):
+        import re
+        for filename in ("Localizable.strings", "InfoPlist.strings"):
+            keys = None
+            for lang in ("en", "pt-BR", "de"):
+                path = ROOT / "packaging" / (lang + ".lproj") / filename
+                lines = path.read_text().splitlines()
+                current = set()
+                for line in lines:
+                    item = re.fullmatch(r'"([^"]+)" = "([^"]+)";', line)
+                    self.assertIsNotNone(item, line)
+                    self.assertNotIn(item[1], current)
+                    current.add(item[1])
+                if keys is None:
+                    keys = current
+                self.assertEqual(current, keys)
+        self.assertEqual(desktop.error_code(ValueError("Reserved, duplicate")), "names")
+        self.assertEqual(desktop.error_code(OSError("private name")), "generic")

@@ -36,7 +36,7 @@ def exercise(source, home, arch):
 
     (home / "organizar.py").write_text("raise Exception('unexpected module search path')")
     assert "defaults" in invoke(engine, "status")
-    invoke(engine, "setup", "no", "Arquivo", fail=True)
+    assert invoke(engine, "setup", "no", "Arquivo", fail=True)["error"] == "names"
     assert not root.exists()
     assert invoke(engine, "setup", "no", "LocalAI, ChatGPT")["tools"] == "LocalAI, ChatGPT"
     invoke(engine, "setup", "no", "Other", fail=True)
@@ -55,9 +55,14 @@ def exercise(source, home, arch):
     assert original.read_bytes() == dest.read_bytes() and not dest.samefile(original)
     assert not list(root.rglob("*ignore.txt"))
     assert invoke(engine, "status")["counts"]["copias_novas"] == 2
+    assert invoke(engine, "status")["total"] == 2
+    repeated = invoke(engine, "run")
+    assert repeated["total"] == 2 and repeated["counts"]["copias_novas"] == 0
     dest.unlink()
+    assert invoke(engine, "status")["total"] == 1
     invoke(runner, "--background")
     assert invoke(engine, "status")["counts"]["copias_recuperadas"] == 1
+    assert invoke(engine, "status")["total"] == 2
     assert dest.read_bytes() == original.read_bytes()
     audit = auditar(home, True, True)
     assert audit["avisos"] == {} and audit["hashes_confirmados"] == 2, audit
@@ -69,6 +74,7 @@ def exercise(source, home, arch):
     assert result["counts"]["versoes_numeradas"] == 1, result
     assert dest.read_bytes() == b"example"
     assert any(p.read_bytes() == original.read_bytes() for p in dest.parent.iterdir())
+    assert result["total"] == 5
     assert not result["scheduled"]
     assert not (home / "Library/LaunchAgents").exists()
     print(arch, "OK: setup, preservation, filtering, copy, recovery, audit, versions, schedule off")

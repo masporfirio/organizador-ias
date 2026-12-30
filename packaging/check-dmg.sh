@@ -26,6 +26,11 @@ cd "$root"
 for file in app/{organizar,manage}.py scripts/toolset.py packaging/desktop.py LICENSE NOTICE; do
   cmp "$file" "$app/Contents/Resources/$(basename "$file")"
 done
+for item in {en,pt-BR,de}.lproj/{Localizable,InfoPlist}.strings; do
+  cmp "packaging/$item" "$app/Contents/Resources/$item"
+  plutil -lint "$app/Contents/Resources/$item"
+done
+/usr/bin/python3 -IB tests/check_interface.py "$app/Contents/Resources"
 /usr/bin/python3 -IB packaging/smoke.py "$app"
 for test in tests/test_{classificacao,recuperacao,conflitos}.py; do
   /usr/bin/python3 -IB "$test" "$app"

@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "Organizador IAs"
-RELEASE = "1.1.0-beta.1"
+RELEASE = "1.1.0-beta.2"
 DIGEST = "ce89b7aaf6567e80fb08ff2e99626c5779ebf40cba81bcae477060a4b7eefbf9"
 MODULES = """
 _bisect _blake2 _bz2 _datetime _heapq _json _lzma _md5 _posixsubprocess _random
@@ -86,6 +86,11 @@ def build(pkg, temp, image):
     for item in ("app/organizar.py", "app/manage.py", "scripts/toolset.py",
                  "packaging/desktop.py", "LICENSE", "NOTICE"):
         shutil.copyfile(ROOT / item, res / Path(item).name)
+    for locale in ("en", "pt-BR", "de"):
+        folder = locale + ".lproj"
+        (res / folder).mkdir()
+        for filename in ("Localizable.strings", "InfoPlist.strings"):
+            shutil.copyfile(ROOT / "packaging" / folder / filename, res / folder / filename)
     icons = temp / "Organizer.iconset"
     icons.mkdir()
     run("/usr/bin/xcrun", "swift", "-module-cache-path", temp / "modules",
@@ -94,7 +99,8 @@ def build(pkg, temp, image):
     info = dict(CFBundleIconFile="Organizer.icns", CFBundleName=NAME, CFBundleDisplayName=NAME,
                 CFBundleIdentifier="local.organizador-ias.public",
                 CFBundlePackageType="APPL", CFBundleExecutable="OrganizadorIAs",
-                CFBundleShortVersionString=RELEASE.split("-")[0], CFBundleVersion="2",
+                CFBundleShortVersionString=RELEASE.split("-")[0], CFBundleVersion="3",
+                CFBundleDevelopmentRegion="en", CFBundleLocalizations=["en", "pt-BR", "de"],
                 LSMinimumSystemVersion="13.0", LSUIElement=True,
                 NSDocumentsFolderUsageDescription="Organize selected files in Documents/IAs.",
                 NSDownloadsFolderUsageDescription="Copy matching downloads and keep originals.")

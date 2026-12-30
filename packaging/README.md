@@ -1,6 +1,6 @@
 # Building the macOS disk image
 
-The DMG is a first-install option for macOS 13 or later. A user who installs it needs no Python installation, Command Line Tools, GitHub account or AI subscription. The desktop interface is in English. See the [installation guide](../README.md#optional-macos-application).
+The DMG is a first-install option for macOS 13 or later. A user who installs it needs no Python installation, Command Line Tools, GitHub account or AI subscription. The desktop interface supports English, Brazilian Portuguese and German. The language menu remembers your choice. English is the fallback. See the [installation guide](../README.md#optional-macos-application).
 
 ## Maintainer build
 

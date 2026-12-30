@@ -125,7 +125,9 @@ First check `~/Documents/IAs` with **⌘⇧G** in Finder. If it already contains
 
 For a **new installation** from a verified release, the disk image includes Python. You need no compiler, separate runtime or Codex account.
 
-1. Download the universal `.dmg` and its matching `.sha256` file from the same release. In Terminal, go to the download folder and run `shasum -a 256 -c Organizador-IAs-1.1.0-beta.1-universal.dmg.sha256`. Continue only if it reports `OK`.
+The local beta 2 preview picks a supported macOS language and remembers changes made in the language menu. English is the fallback. **Organized files** counts visible files directly in the configured tools’ `Recebidos` folders, including saved versions. It excludes folders and links. **Last run** shows changes in that run only. A second run can show zero new copies while the total stays the same.
+
+1. Download the universal `.dmg` and its matching `.sha256` file from the same release. In Terminal, go to the download folder and run `shasum -a 256 -c Organizador-IAs-1.1.0-beta.2-universal.dmg.sha256`. Continue only if it reports `OK`.
 2. Open the image, drag **Organizador IAs** to **Applications**, eject the image and open the installed copy. If the app or a profile already exists, stop and keep it. Cancel any replacement prompt.
 3. Enter one, two or more comma-separated AI names, such as `LocalAI, ChatGPT`. Leave the workspace checkbox off unless you want extra project and skill links and eligible Codex and Claude copies. **Set Up** creates the profile and folders in your account.
 4. Review Downloads, then click **Run Now**. Allow only the intended folder access. Check the last result and `~/Documents/IAs`. Try a file named `LocalAI-Chat-Sample.md` with that label enabled. Wait 60 seconds and run again. Check the copy under `LocalAI/Chats/Recebidos` and the original in Downloads.

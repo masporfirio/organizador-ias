@@ -125,11 +125,13 @@ Primeiro confira `~/Documents/IAs` no Finder com **⌘⇧G**. Se já houver proj
 
 Para uma **instalação nova** com uma versão verificada, o DMG já inclui o Python. Você não precisa compilar, instalar o Python ou ter uma conta do Codex.
 
-1. Baixe o `.dmg` universal e o arquivo `.sha256` da mesma versão. No Terminal, entre na pasta de download e execute `shasum -a 256 -c Organizador-IAs-1.1.0-beta.1-universal.dmg.sha256`. Continue somente se aparecer `OK`.
+A prévia local da beta 2 usa um idioma compatível do macOS e lembra a escolha feita no menu de idiomas. O inglês é o padrão caso nenhum idioma seja compatível. **Arquivos organizados** conta os arquivos visíveis diretamente nas pastas `Recebidos` das IAs configuradas, incluindo versões salvas. Pastas e atalhos ficam de fora. **Última execução** mostra apenas as mudanças daquela rodada. Ao executar novamente, o total pode continuar igual com zero novas cópias.
+
+1. Baixe o `.dmg` universal e o arquivo `.sha256` da mesma versão. No Terminal, entre na pasta de download e execute `shasum -a 256 -c Organizador-IAs-1.1.0-beta.2-universal.dmg.sha256`. Continue somente se aparecer `OK`.
 2. Abra a imagem, arraste **Organizador IAs** para **Aplicativos**, ejete o disco e abra a cópia instalada. Se já existir um aplicativo ou perfil, pare e preserve a instalação. Cancele qualquer pedido de substituição.
-3. Digite o nome de uma, duas ou mais IAs, separando os nomes por vírgula, como `LocalAI, ChatGPT`. Marque a opção adicional apenas se quiser atalhos para projetos e skills e cópias elegíveis do Codex e Claude. **Set Up** cria o perfil e as pastas da sua conta.
-4. Revise Downloads e clique em **Run Now**. Conceda apenas o acesso pretendido. Confira o último resultado e `~/Documents/IAs`. Com LocalAI ativo, teste um arquivo `LocalAI-Chat-Sample.md` em Downloads. Espere 60 segundos e execute novamente. Confira a cópia em `LocalAI/Chats/Recebidos` e o original em Downloads.
-5. Depois de um resultado `OK`, **Enable Schedule** ativa a execução no login e a cada cinco minutos. **Disable Schedule** desativa o agendamento. **Done** fecha a janela. Desative o agendamento antes de remover o aplicativo. Preserve o perfil e os arquivos originais.
+3. Digite o nome de uma, duas ou mais IAs, separando os nomes por vírgula, como `LocalAI, ChatGPT`. Marque a opção adicional apenas se quiser atalhos para projetos e skills e cópias elegíveis do Codex e Claude. **Configurar** cria o perfil e as pastas da sua conta.
+4. Revise Downloads e clique em **Executar agora**. Conceda apenas o acesso pretendido. Confira o último resultado e `~/Documents/IAs`. Com LocalAI ativo, teste um arquivo `LocalAI-Chat-Sample.md` em Downloads. Espere 60 segundos e execute novamente. Confira a cópia em `LocalAI/Chats/Recebidos` e o original em Downloads.
+5. Depois de um resultado `OK`, **Ativar agendamento** ativa a execução no login e a cada cinco minutos. **Desativar agendamento** desativa o agendamento. **Concluir** fecha a janela. Desative o agendamento antes de remover o aplicativo. Preserve o perfil e os arquivos originais.
 
 #### Alternativa para desenvolvedores · compilar o código-fonte
 

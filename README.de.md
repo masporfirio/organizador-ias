@@ -125,11 +125,13 @@ Prüfe zuerst `~/Documents/IAs` im Finder mit **⌘⇧G**. Prüfe bei bestehende
 
 Für eine **Neuinstallation** mit einer geprüften Version enthält das DMG bereits Python. Du brauchst weder einen Compiler noch eine separate Python-Installation oder ein Codex-Konto.
 
-1. Lade die universelle `.dmg`-Datei und die passende `.sha256`-Datei aus derselben Version herunter. Wechsle im Terminal in den Download-Ordner und führe `shasum -a 256 -c Organizador-IAs-1.1.0-beta.1-universal.dmg.sha256` aus. Fahre nur bei `OK` fort.
+Die lokale Vorschau der Beta 2 verwendet eine unterstützte macOS-Sprache und speichert die Auswahl im Sprachmenü. Die Ausweichsprache ist Englisch. **Organisierte Dateien** zählt sichtbare Dateien direkt in den Ordnern `Recebidos` der eingerichteten KI-Tools, einschließlich gespeicherter Versionen. Ordner und Verknüpfungen bleiben unberücksichtigt. **Letzter Lauf** zeigt nur die Änderungen dieses Laufs. Bei einem zweiten Lauf kann die Gesamtzahl gleich bleiben, auch wenn keine neuen Kopien entstehen.
+
+1. Lade die universelle `.dmg`-Datei und die passende `.sha256`-Datei aus derselben Version herunter. Wechsle im Terminal in den Download-Ordner und führe `shasum -a 256 -c Organizador-IAs-1.1.0-beta.2-universal.dmg.sha256` aus. Fahre nur bei `OK` fort.
 2. Öffne das Image, ziehe **Organizador IAs** nach **Programme**, wirf das Image aus und öffne die installierte Kopie. Falls bereits eine App oder ein Profil existiert, behalte die Installation und brich jeden Ersetzungsvorgang ab.
-3. Gib eine, zwei oder mehr KIs durch Kommas getrennt ein, etwa `LocalAI, ChatGPT`. Aktiviere das Kontrollkästchen nur für zusätzliche Projekt- und Skill-Verknüpfungen und passende Kopien aus Codex und Claude. **Set Up** legt dein Profil und die Ordner an.
-4. Prüfe Downloads und klicke auf **Run Now**. Erlaube nur die gewünschten Ordnerzugriffe. Prüfe das Ergebnis und `~/Documents/IAs`. Lege bei aktivem LocalAI eine Datei `LocalAI-Chat-Sample.md` in Downloads ab. Warte 60 Sekunden und starte erneut. Prüfe die Kopie in `LocalAI/Chats/Recebidos` und das Original in Downloads.
-5. Nach einem `OK` startet **Enable Schedule** die Ausführung bei der Anmeldung und alle fünf Minuten. **Disable Schedule** beendet den Zeitplan. **Done** schließt das Fenster. Deaktiviere den Zeitplan vor der Deinstallation. Bewahre das Profil und die Originaldateien auf.
+3. Gib eine, zwei oder mehr KIs durch Kommas getrennt ein, etwa `LocalAI, ChatGPT`. Aktiviere das Kontrollkästchen nur für zusätzliche Projekt- und Skill-Verknüpfungen und passende Kopien aus Codex und Claude. **Einrichten** legt dein Profil und die Ordner an.
+4. Prüfe Downloads und klicke auf **Jetzt starten**. Erlaube nur die gewünschten Ordnerzugriffe. Prüfe das Ergebnis und `~/Documents/IAs`. Lege bei aktivem LocalAI eine Datei `LocalAI-Chat-Sample.md` in Downloads ab. Warte 60 Sekunden und starte erneut. Prüfe die Kopie in `LocalAI/Chats/Recebidos` und das Original in Downloads.
+5. Nach einem `OK` startet **Zeitplan aktivieren** die Ausführung bei der Anmeldung und alle fünf Minuten. **Zeitplan deaktivieren** beendet den Zeitplan. **Fertig** schließt das Fenster. Deaktiviere den Zeitplan vor der Deinstallation. Bewahre das Profil und die Originaldateien auf.
 
 #### Alternative für Entwickler · aus dem Quellcode kompilieren
 

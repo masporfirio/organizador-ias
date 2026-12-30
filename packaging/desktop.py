@@ -1,15 +1,65 @@
 """Private protocol between the macOS window and its embedded organizer."""
 
 import contextlib
+import errno
 import io
 import json
 import os
+import stat
 import sys
 from pathlib import Path
 
 import manage
 import organizar
-from toolset import DEFAULTS, profile
+from toolset import CATEGORIES, DEFAULTS, profile
+
+
+def organized_count(home, names):
+    """Count current visible files, including versions, without following links."""
+    total = 0
+    try:
+        # Open each component relative to its parent, even if a directory is
+        # replaced between the profile check and this read-only inventory.
+        flags = os.O_DIRECTORY | os.O_RDONLY | os.O_NOFOLLOW
+        for name in names:
+            for category in CATEGORIES:
+                with contextlib.ExitStack() as stack:
+                    fd = os.open(home, flags)
+                    stack.callback(os.close, fd)
+                    try:
+                        for part in ("Documents", "IAs", name, category, "Recebidos"):
+                            fd = os.open(part, flags, dir_fd=fd)
+                            stack.callback(os.close, fd)
+                    except OSError as error:
+                        if error.errno in (errno.ENOENT, errno.ENOTDIR, errno.ELOOP):
+                            continue
+                        raise
+                    for filename in os.listdir(fd):
+                        if not filename.startswith((".", "~$")):
+                            info = os.stat(filename, dir_fd=fd, follow_symlinks=False)
+                            total += int(stat.S_ISREG(info.st_mode))
+    except OSError:
+        return None  # An inaccessible folder must not appear as a zero total.
+    return total
+
+
+def error_code(error):
+    # Stable public codes keep local paths out of translated dialogs.
+    if isinstance(error, FileExistsError):
+        return "existing"
+    message = str(error)
+    for prefix, code in (
+        ("Drag Organizador", "install"), ("Another installation", "existing"),
+        ("Existing or incomplete", "existing"), ("A file occupies", "existing"),
+        ("Another schedule", "job"), ("Job already", "job"), ("Refusing to remove", "job"),
+        ("Complete the manual", "manual"), ("A cycle", "busy"),
+        ("Use a regular", "account"), ("Redirected path", "redirect"),
+        ("Reserved,", "names"), ("Use short ASCII", "names"), ("Select at least", "names"),
+        ("índice editado", "index"),
+    ):
+        if message.startswith(prefix):
+            return code
+    return "generic"
 
 
 def dispatch(home, bundle, args):
@@ -25,6 +75,9 @@ def dispatch(home, bundle, args):
     if other != bundle and os.path.lexists(other):
         raise ValueError("Another installation exists in ~/Applications. Keep it in place.")
     action, *options = args
+    background = action == "background"
+    if background:
+        action = "run"
     if action == "setup":
         native, labels = options
         names = [name.strip() for name in labels.split(",")]
@@ -48,10 +101,13 @@ def dispatch(home, bundle, args):
         manage.schedule(home, action == "enable", desktop=bundle)
     elif action not in ("setup", "status"):
         raise ValueError("Unknown action")
+    if background:
+        return {}
     report = base / "estado-app.txt"
     last = base / "ultima-execucao.json"
     counts = json.loads(last.read_text()) if last.is_file() else {}
-    return dict(tools=", ".join(names), scheduled=agent.exists(), native=native,
+    return dict(total=organized_count(home, names),
+                tools=", ".join(names), scheduled=agent.exists(), native=native,
                 status=report.read_text().strip() if report.is_file() else "",
                 counts={k: v for k, v in counts.items() if type(v) is int})
 
@@ -64,10 +120,6 @@ if __name__ == "__main__":
         with contextlib.redirect_stdout(io.StringIO()):
             result = dispatch(Path.home(), Path(__file__).resolve().parents[2], sys.argv[1:])
         print(json.dumps(result))
-    except (ValueError, FileExistsError) as error:
-        print(json.dumps({"error": str(error)}))
-        sys.exit(1)
     except Exception as error:
-        print(json.dumps({"error": type(error).__name__ +
-                          ". Check folder access, the index and your existing installation."}))
+        print(json.dumps({"error": error_code(error)}))
         sys.exit(1)
