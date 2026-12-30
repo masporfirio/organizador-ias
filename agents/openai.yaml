@@ -1,4 +1,4 @@
 interface:
   display_name: "Organizador IAs"
-  short_description: "Organize e audite arquivos de seis assistentes no Mac"
-  default_prompt: "Use $organizador-ias para conferir as pastas, os atalhos e as cópias do Organizador IAs sem alterar arquivos."
+  short_description: "Organize files from one, two or many AI tools on macOS"
+  default_prompt: "Use $organizador-ias to check the selected tools, folders, links and copies without changing files."

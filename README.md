@@ -4,9 +4,11 @@
 
 [![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-A Codex skill and a read-only Python tool for organizing files from six AI assistants on macOS. Find an existing project, choose where to save a new file, or check a local collection under `~/Documents/IAs`.
+Use the skill with **any kind of AI, whether you use one, two or many**. Organize files from chat assistants, local models, coding agents or media generators. You can use the filing rules on their own, run the read-only auditor or build the optional macOS app.
 
 **First visit?** [Download the project](#5-download-from-github) and [run the sample tests](#11-run-and-interpret-an-audit). You can try the tests without Codex, personal files or a background service.
+
+[Set up the macOS app](#optional-macos-application) · [Install only the skill](#6-install-in-codex)
 
 **Contents**
 
@@ -17,7 +19,7 @@ A Codex skill and a read-only Python tool for organizing files from six AI assis
 5. [Download from GitHub](#5-download-from-github)
 6. [Install in Codex](#6-install-in-codex)
 7. [Create the folders](#7-create-the-folders)
-8. [Configure the six assistants](#8-configure-the-six-assistants)
+8. [Configure your AI tools](#8-configure-your-ai-tools)
 9. [Everyday examples](#9-everyday-examples)
 10. [Prompts to copy](#10-prompts-to-copy)
 11. [Run and interpret an audit](#11-run-and-interpret-an-audit)
@@ -35,15 +37,15 @@ Imagine a networking course with a repository, a PDF and notes from a chat. Keep
 
 | Component | What it does |
 |---|---|
-| [SKILL.md](SKILL.md) · [agents](agents/openai.yaml) | Gives Codex filing rules and a sample request. The original instructions are in Portuguese. |
+| [SKILL.md](SKILL.md) · [agents](agents/openai.yaml) | Gives Codex filing rules and a sample request. |
 | [auditar.py](scripts/auditar.py) | Reads folders and compares selected entries with an existing index and saved state. |
 | [Tests](tests/test_auditoria.py) | Simulate healthy and damaged collections in temporary folders. |
+| [macOS app](app/) | Copies matching files, maintains the index, recovers missing copies and keeps different versions. [Installation](#optional-macos-application) |
 
-> **Separate local app.** The app that watches Downloads, creates the index and recovers copies is **not included**. This repository does not install a background service. The skill and tests work independently. A full audit requires records from a compatible installation.
 
 ## 3. Supported workflows
 
-Only Codex loads this package in the workflow described here. The other five tools can follow the same naming rules through instructions or prompts. Use these exact folder names in every language.
+Use the native skill in Codex. With any other AI, paste the rules in chapter 8 as instructions or a prompt. Native skill support depends on the client. The app works with filenames and needs no AI account or API. The following six defaults are examples. You may select just one or choose your own labels.
 
 ```text
 ~/Documents/IAs/
@@ -115,6 +117,43 @@ echo OK
 
 First check `~/Documents/IAs` with **⌘⇧G** in Finder. If it already contains projects or symbolic links, review their locations before adding anything. Reuse existing work. Never follow links into `IAs/Arquivo`.
 
+### Optional macOS application
+
+**Choose a first installation.** You can use the app without Codex. The source in [app/](app/) builds a background application locally. It is signed ad hoc on your Mac. No prebuilt or notarized binary is provided. Use a standard account, without `sudo`. If the organizer is already installed, keep it in place. The installer refuses an existing app, LaunchAgent, private state, guide or index.
+
+**1. Check requirements.** In Terminal at the repository root, verify that Apple Command Line Tools include Swift and `/usr/bin/python3` version 3.9 or later. If the tools are missing, install them with `xcode-select --install` and repeat the checks. The full test suite compiles a temporary app and simulates scheduling. It uses synthetic files only.
+
+```sh
+xcrun --find swiftc
+/usr/bin/python3 --version
+/usr/bin/python3 -IB -m unittest discover -s tests
+```
+
+**2. Pick exactly one command.** The installer creates the selected folders, `Compartilhados` and a local profile. It does not start synchronization. To compile only, run `/usr/bin/python3 -IB app/manage.py build` instead. This writes `build/Organizador IAs.app` without creating a profile.
+
+| Selection | Terminal |
+|---|---|
+| One custom tool | `/usr/bin/python3 -IB app/manage.py install --tools LocalAI` |
+| Two tools | `/usr/bin/python3 -IB app/manage.py install --tools ChatGPT LocalAI` |
+| Three or more | `/usr/bin/python3 -IB app/manage.py install --tools LocalAI Studio-Art Codex` |
+| Six defaults | `/usr/bin/python3 -IB app/manage.py install` |
+
+Choose distinct labels with 1–48 ASCII letters or digits and optional single hyphens between groups. Avoid `Arquivo`, `Compartilhados`, `IAs`, `Recebidos`, category words, extensions and variants of built-in names. Choose a short alias for a name with spaces. For custom tools the download must start with the label and a hyphen, e.g. `LocalAI-Chat-DNS.md`. Mixed recognized labels are skipped. The six built-ins also accept older naming patterns.
+
+**Privacy choice.** The default scans top-level Downloads and the selected local tree. Append `--native` at installation only if you also want links to known project and skill folders, including shared `.agents/skills`, and eligible copies from enabled Codex output and Claude scratch folders. Review those sources first. File filters cannot detect all private content. Local indexes can reveal filenames and paths. Keep them out of public repositories.
+
+**3. Run once.** Review existing downloads first. Opening the app may copy eligible files, create links if enabled and update the index. It exits without a window. Grant only the requested folder access you intend. Inspect the status after it finishes, then run the auditor.
+
+```sh
+open -W "$HOME/Applications/Organizador IAs.app"
+cat "$HOME/Library/Application Support/OrganizadorIAs/estado-app.txt"
+python3 -IB scripts/auditar.py --verificar-atalhos --verificar-copias
+```
+
+`OK` indicates a completed cycle. For `Partial` check `ultima-execucao.json`. For `Failed` inspect `ultimo-erro-app.txt` and check access, profile and index integrity. Check the timestamp before relying on an old report. To test a copy, save a harmless text file with your enabled prefix in Downloads, wait at least 60 seconds and run again. Check both the original and the copy in `<Tool>/Chats/Recebidos/` for a `-Chat-` example.
+
+**4. Optional schedule.** After a successful manual run, `/usr/bin/python3 -IB app/manage.py enable` registers a per-user LaunchAgent at login and every five minutes. Check `launchctl print "gui/$(id -u)/local.organizador-ias"`. Stop this installation’s schedule with `/usr/bin/python3 -IB app/manage.py disable` before uninstalling. A manual run needs no LaunchAgent.
+
 | Under each assistant | What belongs here | Example |
 |---|---|---|
 | `Projetos/` | Ongoing work | `Projetos/Rede-Lab/` |
@@ -122,7 +161,7 @@ First check `~/Documents/IAs` with **⌘⇧G** in Finder. If it already contains
 | `Chats/` | Short summaries | `Chats/Chat-DNS-2026-01-15.md` |
 | `Skills/` | Personal skills or links | `Skills/revisao/` |
 
-In Finder, create the folders in [chapter 3](#3-supported-workflows) under `Documents/IAs` and the four categories above under each assistant. Alternatively, **only for a new collection**, run this block. It stops if `IAs` exists.
+**Manual setup only.** Skip this block if you use the installer above. In Finder, create just your chosen tools and four categories per tool. For a new tree, you can instead edit the `for tool in` line below and run the entire block. It stops if `IAs` exists.
 
 ```sh
 (
@@ -143,11 +182,11 @@ In Finder, create the folders in [chapter 3](#3-supported-workflows) under `Docu
 )
 ```
 
-Expect 24 category folders plus `Compartilhados`. This creates directories only. Leave index and state files to the separate app.
+Expect four categories per tool plus `Compartilhados`. One tool gives 4 categories, two give 8 and six give 24. Only the app generates index and state files.
 
-## 8. Configure the six assistants
+## 8. Configure your AI tools
 
-1. Choose a tool from the table. Preserve a private copy of existing instructions before editing.
+1. Pick your tool. The table gives six examples. For others, use the client's instruction field or a chat prompt. Keep a private backup of existing rules before editing.
 2. Replace `<TOOL>` in both places with the exact folder name. Append the text to existing instructions and save. If a setting is unavailable, paste it into the current conversation.
 
 ```text
@@ -173,7 +212,7 @@ Keep originals. Avoid IAs/Arquivo. Report only writes you verified.
 
 **Local work.** A new shared lab goes in `Compartilhados/Rede-Lab/`. If an existing repository lives elsewhere, keep its location. For a one-off file with write permission, save directly to `Codex/Trabalhos/Guia-DNS.md` and reopen it to check the contents.
 
-**Downloads.** Use the actual filename, including one assistant and a category. Keep the Portuguese category keywords even when the file is in English or German. With the separate app the following copies are expected. Without it, file the download manually after checking for existing versions.
+**Downloads.** Use the actual filename, including one assistant and a category. Keep the Portuguese category keywords even when the file is in English or German. With the optional app the following copies are expected. Without it, file the download manually after checking for existing versions.
 
 | Download | Destination under `~/Documents/IAs/` |
 |---|---|
@@ -227,10 +266,14 @@ python3 -IB scripts/auditar.py --verificar-atalhos --verificar-copias
 
 `--home` takes an authorized home directory containing `Documents` and `Library`. Do not pass `IAs` itself. The auditor expects `00-Guia.txt` and `01-Indice.txt` in `~/Documents/IAs/` plus `estado.json` and `ultima-execucao.json` in `~/Library/Application Support/OrganizadorIAs/`.
 
-**Example excerpt for a new tree without the app**
+The auditor reads `tools.json` from the app’s support folder. Without a profile it assumes the six defaults. To check a custom tree use `python3 -IB scripts/auditar.py --tools LocalAI Studio-Art`. A subset may differ from the full index. The six-tool report retains `pastas_de_24` for compatibility.
+
+**Example excerpt for a new six-tool tree without the app**
 
 ```json
 {
+  "pastas_encontradas": 24,
+  "pastas_esperadas": 24,
   "pastas_de_24": 24,
   "compartilhados": true,
   "destinos_confirmados": null,
@@ -244,7 +287,7 @@ python3 -IB scripts/auditar.py --verificar-atalhos --verificar-copias
 
 | JSON | Interpretation |
 |---|---|
-| `pastas_de_24` / `compartilhados` | Number of accessible category folders and availability of the shared folder. |
+| `pastas_encontradas` / `pastas_esperadas` / `compartilhados` | Accessible and expected category counts and shared folder availability. |
 | `registros` / `ultimo_ciclo_local` | Selected entries on disk and time of the last recorded run. |
 | `atalhos` / `destinos_confirmados` | Links seen and targets verified with `--verificar-atalhos`. |
 | `arquivos_recebidos` / `hashes_confirmados` | Files seen and matches by inode and SHA-256 against saved state with `--verificar-copias`. |
@@ -260,7 +303,7 @@ python3 -IB scripts/auditar.py --verificar-atalhos --verificar-copias
 shasum -a 256 "$HOME/Downloads/Codex-Trabalho-DNS.pdf" "$HOME/Documents/IAs/Codex/Trabalhos/Recebidos/Codex-Trabalho-DNS.pdf"
 ```
 
-3. **With the separate app**, leave the eligible original at the top level of Downloads. The reference setup waits at least 60 seconds after modification and runs about every five minutes during an active session. Check after the next eligible run. Distinct content may produce 12 or 24 hash characters and then a number such as `-2`.
+3. **With the optional app**, leave the eligible original at the top level of Downloads. The reference setup waits at least 60 seconds after modification and runs about every five minutes during an active session. Check after the next eligible run. Distinct content may produce 12 or 24 hash characters and then a number such as `-2`.
 4. **Without the app**, copy a verified source to an unused name in the intended category using Finder. Cancel any replacement prompt. Reopen the copy and compare hashes. The auditor cannot restore files or register a manual copy. Never edit the index or state to silence a warning.
 
 ## 13. Security and privacy
@@ -292,7 +335,9 @@ shasum -a 256 "$HOME/Downloads/Codex-Trabalho-DNS.pdf" "$HOME/Documents/IAs/Code
 
 **Uninstall**
 
-Move only the manually installed `organizador-ias` folder out of the skills directory. Restart Codex and check the skill list. Remove only instructions you added in chapter 8. Leave `~/Documents/IAs`, original projects and other skills intact. The separate app keeps its own schedule.
+Move only the manually installed `organizador-ias` folder out of the skills directory. Restart Codex and check the skill list. Remove only instructions you added in chapter 8. Leave `~/Documents/IAs`, original projects and other skills intact. The optional app keeps its own schedule.
+
+**App lifecycle.** If scheduling is enabled, disable it first. Back up `~/Library/Application Support/OrganizadorIAs`, `~/Documents/IAs` and the app. For an update of this public version, build from a fresh checkout, keep the old bundle outside Applications and copy the new bundle to `~/Applications/Organizador IAs.app`. Run once and verify before rescheduling. To uninstall, move the public app out of Applications. Keep the data and original projects. Removing the skill alone does not stop the app.
 
 ## 16. Authorship, license and contributions
 
@@ -300,6 +345,6 @@ Copyright 2026 [Marcelo Porfirio](https://github.com/masporfirio) · [Original r
 
 Developed with the assistance of AI tools. This independent project has no official affiliation with the vendors mentioned. Trademarks belong to their owners.
 
-The skill, auditor, tests and documentation are available under the [Apache License 2.0](LICENSE), including for commercial use and modification. When redistributing, include the license, retain applicable credits from [NOTICE](NOTICE) and prominently mark changed files. See [section 4](https://www.apache.org/licenses/LICENSE-2.0) for the full conditions.
+The app, skill, auditor, tests and documentation are available under the [Apache License 2.0](LICENSE), including for commercial use and modification. When redistributing, include the license, retain applicable credits from [NOTICE](NOTICE) and prominently mark changed files. See [section 4](https://www.apache.org/licenses/LICENSE-2.0) for the full conditions.
 
 [Open an issue](https://github.com/masporfirio/organizador-ias/issues) with fictional data, reproduction steps and expected results. For a pull request, describe the change, add tests for new behavior and run the test suite. Keep all three manuals in sync.

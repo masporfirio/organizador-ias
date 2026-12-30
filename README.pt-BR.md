@@ -4,9 +4,11 @@
 
 [![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-Uma skill do Codex e um auditor em Python para organizar arquivos de seis assistentes de IA no macOS. Localize um projeto existente, escolha onde salvar uma entrega ou confira a estrutura em `~/Documents/IAs` sem alterar os arquivos.
+A skill serve para **qualquer tipo de IA, seja uma, duas ou mais**. Organize arquivos de assistentes de conversa, modelos locais, agentes de programação ou geradores de mídia. Você pode usar só as regras, executar o auditor de leitura ou compilar o aplicativo opcional para macOS.
 
 **Primeira visita?** [Baixe o projeto](#5-download-pelo-github) e [execute os testes de exemplo](#11-auditoria-e-interpretação-dos-resultados). Para experimentar, você não precisa do Codex, de arquivos pessoais ou de um serviço em segundo plano.
+
+[Configurar o aplicativo macOS](#aplicativo-opcional-para-macos) · [Instalar só a skill](#6-instalação-no-codex)
 
 **Sumário**
 
@@ -17,7 +19,7 @@ Uma skill do Codex e um auditor em Python para organizar arquivos de seis assist
 5. [Download pelo GitHub](#5-download-pelo-github)
 6. [Instalação no Codex](#6-instalação-no-codex)
 7. [Criação da estrutura de pastas](#7-criação-da-estrutura-de-pastas)
-8. [Configuração das seis ferramentas](#8-configuração-das-seis-ferramentas)
+8. [Configuração das suas IAs](#8-configuração-das-suas-ias)
 9. [Exemplos do dia a dia](#9-exemplos-do-dia-a-dia)
 10. [Prompts prontos para copiar](#10-prompts-prontos-para-copiar)
 11. [Auditoria e interpretação dos resultados](#11-auditoria-e-interpretação-dos-resultados)
@@ -35,15 +37,15 @@ Imagine um curso de redes com um repositório, um PDF e notas de uma conversa. M
 
 | Componente | Função |
 |---|---|
-| [SKILL.md](SKILL.md) · [agents](agents/openai.yaml) | Orienta o Codex e oferece um pedido de exemplo. As instruções originais estão em português. |
+| [SKILL.md](SKILL.md) · [agents](agents/openai.yaml) | Orienta o Codex e oferece um pedido de exemplo. |
 | [auditar.py](scripts/auditar.py) | Lê as pastas e compara entradas selecionadas com o índice e o estado salvo. |
 | [Testes](tests/test_auditoria.py) | Simulam estruturas válidas e falhas em pastas temporárias. |
+| [Aplicativo macOS](app/) | Copia arquivos elegíveis, mantém o índice, recupera cópias ausentes e preserva versões diferentes. [Instalação](#aplicativo-opcional-para-macos) |
 
-> **Aplicativo local separado.** O aplicativo que monitora Downloads, cria o índice e recupera cópias **não está incluído**. O repositório não instala serviços em segundo plano. A skill e os testes funcionam de forma independente. A auditoria completa exige registros de uma instalação compatível.
 
 ## 3. Ferramentas compatíveis
 
-Neste fluxo, o Codex carrega o pacote. As outras cinco ferramentas podem seguir os mesmos padrões por meio de instruções ou prompts. Em qualquer idioma, mantenha os nomes exatos das pastas.
+Use a skill nativa no Codex. Em qualquer outra IA, cole as regras do capítulo 8 como instruções ou prompt. O suporte nativo a skills depende do cliente. O aplicativo trabalha com nomes de arquivos e dispensa conta de IA e API. As seis ferramentas abaixo são exemplos padrão. Você pode escolher apenas uma ou usar seus próprios nomes.
 
 ```text
 ~/Documents/IAs/
@@ -115,6 +117,43 @@ echo OK
 
 Primeiro confira `~/Documents/IAs` no Finder com **⌘⇧G**. Se já houver projetos ou links simbólicos, confira os destinos antes de criar algo. Reutilize os trabalhos existentes. Nunca siga atalhos para `IAs/Arquivo`.
 
+### Aplicativo opcional para macOS
+
+**Escolha uma instalação nova.** Você pode usar o aplicativo sem o Codex. O código em [app/](app/) gera no seu Mac um aplicativo em segundo plano com assinatura local ad hoc. Não distribuímos um binário pré-compilado ou notarizado. Use uma conta comum, sem `sudo`. Se já tiver o organizador, mantenha sua instalação. O instalador recusa um aplicativo, LaunchAgent, estado privado, guia ou índice preexistente.
+
+**1. Confira os requisitos.** No Terminal, na raiz do repositório, confira o Swift e o `/usr/bin/python3` versão 3.9 ou posterior das ferramentas de linha de comando da Apple. Se faltarem, use `xcode-select --install` e repita as verificações. A suíte completa compila um aplicativo temporário e simula o agendamento com dados fictícios.
+
+```sh
+xcrun --find swiftc
+/usr/bin/python3 --version
+/usr/bin/python3 -IB -m unittest discover -s tests
+```
+
+**2. Escolha um único comando.** O instalador cria as pastas selecionadas, `Compartilhados` e um perfil local. A sincronização fica desligada. Para apenas compilar, use `/usr/bin/python3 -IB app/manage.py build`. Isso gera `build/Organizador IAs.app` sem criar um perfil.
+
+| Seleção | Terminal |
+|---|---|
+| Uma IA personalizada | `/usr/bin/python3 -IB app/manage.py install --tools LocalAI` |
+| Duas IAs | `/usr/bin/python3 -IB app/manage.py install --tools ChatGPT LocalAI` |
+| Três ou mais | `/usr/bin/python3 -IB app/manage.py install --tools LocalAI Studio-Art Codex` |
+| Seis padrões | `/usr/bin/python3 -IB app/manage.py install` |
+
+Escolha nomes distintos de 1 a 48 letras ASCII ou dígitos, com hífens simples opcionais entre grupos. Evite `Arquivo`, `Compartilhados`, `IAs`, `Recebidos`, categorias, extensões e variantes dos nomes padrão. Para nomes com espaços use um apelido curto. Em ferramentas personalizadas o download precisa começar pelo nome e hífen, como `LocalAI-Chat-DNS.md`. Arquivos com dois nomes reconhecidos são ignorados. As seis ferramentas padrão também aceitam convenções antigas.
+
+**Privacidade.** Por padrão, o aplicativo consulta o primeiro nível de Downloads e a estrutura local selecionada. Acrescente `--native` na instalação somente se quiser atalhos para projetos e skills conhecidos, incluindo `.agents/skills` compartilhado, e cópias elegíveis de saídas do Codex e pastas temporárias do Claude quando ativos. Revise as origens antes. Os filtros não detectam todo conteúdo privado. Índices locais podem revelar nomes e caminhos. Mantenha-os fora de repositórios públicos.
+
+**3. Execute uma vez.** Confira primeiro os downloads existentes. Ao abrir, o aplicativo pode copiar arquivos elegíveis, criar atalhos se ativados e atualizar o índice. Ele encerra sem abrir janela. Autorize apenas as pastas desejadas. Confira o estado ao terminar e execute o auditor.
+
+```sh
+open -W "$HOME/Applications/Organizador IAs.app"
+cat "$HOME/Library/Application Support/OrganizadorIAs/estado-app.txt"
+python3 -IB scripts/auditar.py --verificar-atalhos --verificar-copias
+```
+
+`OK` indica ciclo concluído. Para `Partial` confira `ultima-execucao.json`. Para `Failed` examine `ultimo-erro-app.txt` e verifique acessos, perfil e índice. Confira a data antes de confiar em um relatório antigo. Para testar, salve um texto fictício com o prefixo ativado em Downloads, espere pelo menos 60 segundos e execute novamente. Para um exemplo `-Chat-`, verifique o original e a cópia em `<Tool>/Chats/Recebidos/`.
+
+**4. Agendamento opcional.** Após um teste manual bem-sucedido, `/usr/bin/python3 -IB app/manage.py enable` registra um LaunchAgent por usuário para iniciar no login e a cada cinco minutos. Confira com `launchctl print "gui/$(id -u)/local.organizador-ias"`. Antes de desinstalar, desative o agendamento desta instalação com `/usr/bin/python3 -IB app/manage.py disable`. O uso manual dispensa o agente.
+
 | Dentro de cada ferramenta | Finalidade | Exemplo |
 |---|---|---|
 | `Projetos/` | Trabalho contínuo | `Projetos/Rede-Lab/` |
@@ -122,7 +161,7 @@ Primeiro confira `~/Documents/IAs` no Finder com **⌘⇧G**. Se já houver proj
 | `Chats/` | Resumos curtos | `Chats/Chat-DNS-2026-01-15.md` |
 | `Skills/` | Skills próprias ou atalhos | `Skills/revisao/` |
 
-No Finder, crie as pastas do [capítulo 3](#3-ferramentas-compatíveis) em `Documents/IAs` e as quatro categorias acima em cada ferramenta. Como alternativa, **somente para uma estrutura nova**, execute este bloco. Ele para se `IAs` já existir.
+**Estrutura manual.** Pule este bloco se usar o instalador acima. No Finder, crie somente as ferramentas escolhidas e quatro categorias por ferramenta. Para uma estrutura nova, também pode ajustar a linha `for tool in` e executar o bloco inteiro. Ele para se `IAs` existir.
 
 ```sh
 (
@@ -143,11 +182,11 @@ No Finder, crie as pastas do [capítulo 3](#3-ferramentas-compatíveis) em `Docu
 )
 ```
 
-O resultado são 24 pastas de categorias e `Compartilhados`. O bloco cria apenas diretórios. Deixe a geração do índice e do estado para o aplicativo separado.
+Espere quatro categorias por IA e uma pasta `Compartilhados`. Uma IA gera 4 categorias, duas geram 8 e seis geram 24. Apenas o aplicativo gera índice e estado.
 
-## 8. Configuração das seis ferramentas
+## 8. Configuração das suas IAs
 
-1. Escolha uma ferramenta na tabela. Guarde uma cópia privada das instruções atuais antes de editar.
+1. Escolha sua IA. A tabela traz seis exemplos. Nas demais, use o campo de instruções ou um prompt na conversa. Guarde uma cópia privada das regras atuais antes de editar.
 2. Troque `<TOOL>` nos dois locais pelo nome exato da pasta. Acrescente o texto às instruções existentes e salve. Se a opção não estiver disponível, cole o texto na conversa atual.
 
 ```text
@@ -173,7 +212,7 @@ Preserve originais. Não acesse IAs/Arquivo. Só confirme gravações verificada
 
 **Trabalho local.** Um laboratório compartilhado novo fica em `Compartilhados/Rede-Lab/`. Se já existir um repositório em outro local, preserve o caminho. Com permissão de escrita, salve um guia avulso diretamente em `Codex/Trabalhos/Guia-DNS.md` e reabra o arquivo para conferir.
 
-**Downloads.** Use no nome real do arquivo uma única ferramenta e uma categoria. Preserve as palavras-chave em português mesmo em arquivos em outros idiomas. Com o aplicativo separado, espere as cópias abaixo. Sem ele, organize manualmente após verificar versões existentes.
+**Downloads.** Use no nome real do arquivo uma única ferramenta e uma categoria. Preserve as palavras-chave em português mesmo em arquivos em outros idiomas. Com o aplicativo opcional, espere as cópias abaixo. Sem ele, organize manualmente após verificar versões existentes.
 
 | Download | Destino em `~/Documents/IAs/` |
 |---|---|
@@ -227,10 +266,14 @@ python3 -IB scripts/auditar.py --verificar-atalhos --verificar-copias
 
 `--home` recebe uma pasta pessoal autorizada que contém `Documents` e `Library`. Evite indicar a própria pasta `IAs`. O auditor procura `00-Guia.txt` e `01-Indice.txt` em `~/Documents/IAs/` e também `estado.json` e `ultima-execucao.json` em `~/Library/Application Support/OrganizadorIAs/`.
 
-**Exemplo parcial para uma estrutura nova sem o aplicativo**
+O auditor lê `tools.json` na pasta de suporte do aplicativo. Sem perfil assume os seis padrões. Para uma estrutura personalizada use `python3 -IB scripts/auditar.py --tools LocalAI Studio-Art`. Um subconjunto pode divergir do índice completo. Com seis IAs, preservamos `pastas_de_24` por compatibilidade.
+
+**Exemplo parcial com seis ferramentas sem o aplicativo**
 
 ```json
 {
+  "pastas_encontradas": 24,
+  "pastas_esperadas": 24,
   "pastas_de_24": 24,
   "compartilhados": true,
   "destinos_confirmados": null,
@@ -244,7 +287,7 @@ python3 -IB scripts/auditar.py --verificar-atalhos --verificar-copias
 
 | JSON | Interpretação |
 |---|---|
-| `pastas_de_24` / `compartilhados` | Quantidade de categorias acessíveis e disponibilidade da pasta compartilhada. |
+| `pastas_encontradas` / `pastas_esperadas` / `compartilhados` | Quantidades acessíveis e esperadas de categorias e disponibilidade da pasta compartilhada. |
 | `registros` / `ultimo_ciclo_local` | Entradas selecionadas no disco e horário da última execução registrada. |
 | `atalhos` / `destinos_confirmados` | Atalhos encontrados e destinos confirmados com `--verificar-atalhos`. |
 | `arquivos_recebidos` / `hashes_confirmados` | Arquivos encontrados e correspondências por inode e SHA-256 com o estado salvo usando `--verificar-copias`. |
@@ -260,7 +303,7 @@ python3 -IB scripts/auditar.py --verificar-atalhos --verificar-copias
 shasum -a 256 "$HOME/Downloads/Codex-Trabalho-DNS.pdf" "$HOME/Documents/IAs/Codex/Trabalhos/Recebidos/Codex-Trabalho-DNS.pdf"
 ```
 
-3. **Com o aplicativo separado**, mantenha o original elegível no primeiro nível de Downloads. A configuração de referência aguarda pelo menos 60 segundos após a modificação e roda a cada cinco minutos com a sessão ativa. Confira após o próximo ciclo elegível. Conteúdo diferente pode gerar sufixos com 12 ou 24 caracteres do hash e depois um número como `-2`.
+3. **Com o aplicativo opcional**, mantenha o original elegível no primeiro nível de Downloads. A configuração de referência aguarda pelo menos 60 segundos após a modificação e roda a cada cinco minutos com a sessão ativa. Confira após o próximo ciclo elegível. Conteúdo diferente pode gerar sufixos com 12 ou 24 caracteres do hash e depois um número como `-2`.
 4. **Sem o aplicativo**, copie pelo Finder uma origem verificada para um nome livre na categoria desejada. Cancele qualquer substituição. Reabra a cópia e compare os hashes. O auditor não restaura arquivos nem registra cópias manuais. Nunca edite o índice ou o estado para ocultar um aviso.
 
 ## 13. Segurança e privacidade
@@ -292,7 +335,9 @@ shasum -a 256 "$HOME/Downloads/Codex-Trabalho-DNS.pdf" "$HOME/Documents/IAs/Code
 
 **Desinstalar**
 
-Retire apenas a pasta `organizador-ias` instalada manualmente do diretório de skills. Reinicie o Codex e confira a lista. Remova apenas as regras que adicionou no capítulo 8. Preserve `~/Documents/IAs`, os projetos originais e as demais skills. O aplicativo separado mantém seu próprio agendamento.
+Retire apenas a pasta `organizador-ias` instalada manualmente do diretório de skills. Reinicie o Codex e confira a lista. Remova apenas as regras que adicionou no capítulo 8. Preserve `~/Documents/IAs`, os projetos originais e as demais skills. O aplicativo opcional mantém seu próprio agendamento.
+
+**Aplicativo.** Se o agendamento estiver ativo, desative-o primeiro. Faça backup de `~/Library/Application Support/OrganizadorIAs`, `~/Documents/IAs` e do aplicativo. Para atualizar esta versão pública, compile em uma cópia nova do repositório, guarde o pacote antigo fora de Aplicativos e copie o novo para `~/Applications/Organizador IAs.app`. Execute uma vez e confira antes de reagendar. Para desinstalar, retire o aplicativo público de Aplicativos. Preserve os dados e projetos originais. Remover a skill por si só não interrompe o aplicativo.
 
 ## 16. Autoria, licença e contribuições
 
@@ -300,6 +345,6 @@ Copyright 2026 [Marcelo Porfirio](https://github.com/masporfirio) · [Repositór
 
 Desenvolvido com auxílio de ferramentas de IA. O projeto é independente e não tem vínculo oficial com os fornecedores mencionados. As marcas pertencem aos respectivos titulares.
 
-A [licença Apache 2.0](LICENSE) permite usar e modificar a skill, o auditor, os testes e a documentação, inclusive para fins comerciais. Ao redistribuir, inclua a licença, preserve os créditos aplicáveis do [NOTICE](NOTICE) e identifique com destaque os arquivos modificados. Consulte as condições completas na [seção 4](https://www.apache.org/licenses/LICENSE-2.0).
+A [licença Apache 2.0](LICENSE) permite usar e modificar o aplicativo, a skill, o auditor, os testes e a documentação, inclusive para fins comerciais. Ao redistribuir, inclua a licença, preserve os créditos aplicáveis do [NOTICE](NOTICE) e identifique com destaque os arquivos modificados. Consulte as condições completas na [seção 4](https://www.apache.org/licenses/LICENSE-2.0).
 
 [Abra uma issue](https://github.com/masporfirio/organizador-ias/issues) com dados fictícios, passos para reproduzir e resultado esperado. No pull request, descreva a alteração, adicione testes para novos comportamentos e execute a suíte. Mantenha os três manuais sincronizados.

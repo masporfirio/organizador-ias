@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.pyc
+.ruff_cache/
+build/
+*.app/
+*.zip
+*.bundle
+estado*.json
+ultima-execucao.json
+tools.json
+*.log

@@ -1,22 +1,29 @@
 #!/usr/bin/env python3
 """Auditoria local do Organizador IAs. Não escreve nem executa o sincronizador."""
+
 import argparse
-from collections import Counter
 import datetime as dt
 import hashlib
 import json
 import os
-from pathlib import Path
 import stat
+import sys
+from collections import Counter
+from pathlib import Path
 
-FERRAMENTAS = ("Antigravity", "ChatGPT", "Claude", "Claude-Code", "Codex", "Gemini")
-CATEGORIAS = ("Projetos", "Trabalhos", "Chats", "Skills")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from toolset import CATEGORIES as CATEGORIAS
+from toolset import DEFAULTS as FERRAMENTAS
+from toolset import profile, validate
 
 
 def metadados(home, caminho):
     """Recuse redirecionamentos e a área reservada antes de consultar o destino."""
-    if (not caminho.is_relative_to(home) or ".." in caminho.parts
-            or any(p.casefold().rstrip() == "arquivo" for p in caminho.parts)):
+    if (
+        not caminho.is_relative_to(home)
+        or ".." in caminho.parts
+        or any(p.casefold().rstrip() == "arquivo" for p in caminho.parts)
+    ):
         raise ValueError("destino fora do escopo")
     atual = Path(home.anchor)
     info = atual.lstat()
@@ -43,9 +50,21 @@ def arquivo(home, caminho, resumo=False):
         return h.hexdigest()
 
 
-def auditar(home, atalhos=False, copias=False):
+def auditar(home, atalhos=False, copias=False, tools=None):
     raiz = home / "Documents/IAs"
     base = home / "Library/Application Support/OrganizadorIAs"
+    try:
+        if tools is not None:
+            active = validate(tools)
+        else:
+            try:
+                raw = arquivo(home, base / "tools.json")
+            except FileNotFoundError:
+                active = FERRAMENTAS
+            else:
+                active, _ = profile(json.loads(raw))
+    except (OSError, ValueError):
+        return {"avisos": {"configuracao_invalida": 1}}
     avisos = Counter()
     linhas, recebidos = [], []
     total_links = conferidos = pastas = 0
@@ -65,7 +84,7 @@ def auditar(home, atalhos=False, copias=False):
         if itens is None:
             return False
         for item in itens:
-            if item.name.startswith(".") or any(ord(c) < 32 for c in item.name):
+            if item.name.startswith((".", "~$")) or any(ord(c) < 32 for c in item.name):
                 continue
             relativo = str(item.relative_to(raiz))
             try:
@@ -73,7 +92,11 @@ def auditar(home, atalhos=False, copias=False):
                 if stat.S_ISLNK(modo):
                     total_links += 1
                     alvo = item.parent / os.readlink(item)
-                    linhas.append(relativo + "  ->  " + str(alvo).replace(str(home) + "/", "~/", 1))
+                    linhas.append(
+                        relativo
+                        + "  ->  "
+                        + str(alvo).replace(str(home) + "/", "~/", 1)
+                    )
                     if atalhos:
                         try:
                             metadados(home, alvo)
@@ -89,22 +112,36 @@ def auditar(home, atalhos=False, copias=False):
                     recebidos.append(item)
                 if stat.S_ISDIR(modo):
                     # O índice lista a raiz dos projetos e apenas seus atalhos imediatos.
-                    descer = nivel == 0 or (nivel == 1 and
-                        (pasta.name == "Skills" if comum else item.name == "Recebidos"))
+                    descer = nivel == 0 or (
+                        nivel == 1
+                        and (
+                            pasta.name == "Skills"
+                            if comum
+                            else item.name == "Recebidos"
+                        )
+                    )
                     if descer:
                         visitar(item, nivel + 1, comum)
             except OSError:
                 avisos["entradas_inacessiveis"] += 1
         return True
 
-    for ferramenta in FERRAMENTAS:
+    for ferramenta in active:
         for categoria in CATEGORIAS:
             pastas += int(visitar(raiz / ferramenta / categoria, 0, False))
     compartilhados = visitar(raiz / "Compartilhados", 0, True)
-    resultado = dict(pastas_de_24=pastas, compartilhados=compartilhados,
-                     registros=len(linhas), atalhos=total_links,
-                     destinos_confirmados=conferidos if atalhos else None,
-                     arquivos_recebidos=len(recebidos), hashes_confirmados=None)
+    resultado = dict(
+        pastas_encontradas=pastas,
+        pastas_esperadas=len(active) * len(CATEGORIAS),
+        compartilhados=compartilhados,
+        registros=len(linhas),
+        atalhos=total_links,
+        destinos_confirmados=conferidos if atalhos else None,
+        arquivos_recebidos=len(recebidos),
+        hashes_confirmados=None,
+    )
+    if len(active) == 6:
+        resultado["pastas_de_24"] = pastas
     try:
         arquivo(home, raiz / "00-Guia.txt")
         indice = arquivo(home, raiz / "01-Indice.txt")
@@ -116,7 +153,9 @@ def auditar(home, atalhos=False, copias=False):
         if copias:
             # A marca do destino inclui o inode local. Verifique a identidade
             # além do conteúdo para não aceitar uma cópia em outro arquivo.
-            esperados = Counter((d["marca"][0], d["sha256"]) for d in estado["destinos"].values())
+            esperados = Counter(
+                (d["marca"][0], d["sha256"]) for d in estado["destinos"].values()
+            )
             lidos = Counter()
             for item in recebidos:
                 try:
@@ -125,9 +164,13 @@ def auditar(home, atalhos=False, copias=False):
                     avisos["copias_ilegiveis_ou_inacessiveis"] += 1
             resultado["hashes_confirmados"] = sum((esperados & lidos).values())
             if esperados - lidos:
-                avisos["hashes_ausentes_ou_divergentes"] = sum((esperados - lidos).values())
+                avisos["hashes_ausentes_ou_divergentes"] = sum(
+                    (esperados - lidos).values()
+                )
             if lidos - esperados:
-                avisos["arquivos_sem_correspondencia"] = sum((lidos - esperados).values())
+                avisos["arquivos_sem_correspondencia"] = sum(
+                    (lidos - esperados).values()
+                )
     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError):
         avisos["guia_indice_ou_estado_nao_verificavel"] += 1
     try:
@@ -152,10 +195,25 @@ def auditar(home, atalhos=False, copias=False):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--home", type=Path, default=Path.home(), help="Pasta pessoal autorizada")
-    cli.add_argument("--verificar-atalhos", action="store_true", help="Conferir metadados dos destinos")
-    cli.add_argument("--verificar-copias", action="store_true", help="Ler Recebidos para calcular SHA-256")
+    cli.add_argument(
+        "--home", type=Path, default=Path.home(), help="Pasta pessoal autorizada"
+    )
+    cli.add_argument(
+        "--verificar-atalhos",
+        action="store_true",
+        help="Conferir metadados dos destinos",
+    )
+    cli.add_argument(
+        "--verificar-copias",
+        action="store_true",
+        help="Ler Recebidos para calcular SHA-256",
+    )
+    cli.add_argument(
+        "--tools", nargs="+", help="Override tool IDs for this read-only check"
+    )
     args = cli.parse_args()
-    relatorio = auditar(args.home.absolute(), args.verificar_atalhos, args.verificar_copias)
+    relatorio = auditar(
+        args.home.absolute(), args.verificar_atalhos, args.verificar_copias, args.tools
+    )
     print(json.dumps(relatorio, indent=2, ensure_ascii=False))
     raise SystemExit(int(bool(relatorio["avisos"])))
