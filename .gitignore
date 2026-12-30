@@ -10,3 +10,15 @@ estado*.json
 ultima-execucao.json
 tools.json
 *.log
+*.dmg
+*.dmg.sha256
+*.pkg
+*.p12
+*.pfx
+*.key
+*.pem
+*.cer
+*.certSigningRequest
+*.mobileprovision
+.env
+.env.*

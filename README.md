@@ -2,13 +2,13 @@
 
 **English** · [Português (Brasil)](README.pt-BR.md) · [Deutsch](README.de.md)
 
-[![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![macOS checks](https://github.com/masporfirio/organizador-ias/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/masporfirio/organizador-ias/actions/workflows/ci.yml) [![CodeQL](https://github.com/masporfirio/organizador-ias/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/masporfirio/organizador-ias/actions/workflows/codeql.yml)
 
 Use the skill with **any kind of AI, whether you use one, two or many**. Organize files from chat assistants, local models, coding agents or media generators. You can use the filing rules on their own, run the read-only auditor or build the optional macOS app.
 
 **First visit?** [Download the project](#5-download-from-github) and [run the sample tests](#11-run-and-interpret-an-audit). You can try the tests without Codex, personal files or a background service.
 
-[Set up the macOS app](#optional-macos-application) · [Install only the skill](#6-install-in-codex)
+[Set up the macOS app](#optional-macos-application) · [Install only the skill](#6-install-in-codex) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 **Contents**
 
@@ -321,6 +321,8 @@ shasum -a 256 "$HOME/Downloads/Codex-Trabalho-DNS.pdf" "$HOME/Documents/IAs/Code
 4. **Without the app**, copy a verified source to an unused name in the intended category using Finder. Cancel any replacement prompt. Reopen the copy and compare hashes. The auditor cannot restore files or register a manual copy. Never edit the index or state to silence a warning.
 
 ## 13. Security and privacy
+
+Automated tests use temporary data. [Verify the source](SECURITY.md#verify-the-source) or [report a vulnerability privately](https://github.com/masporfirio/organizador-ias/security/advisories/new). The test image is discarded. The DMG remains a draft.
 
 - The Python auditor reads locally and makes no network requests. Check what your assistant can access before sharing a report in a chat. Redact personal paths and never post credentials, private logs or conversation histories.
 - Grant only the access needed for the requested check. Avoid administrator privileges. A symbolic link points to the original. Keep an independent backup and test restoration before reorganizing files.

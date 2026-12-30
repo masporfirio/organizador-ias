@@ -2,13 +2,13 @@
 
 [English](README.md) · **Português (Brasil)** · [Deutsch](README.de.md)
 
-[![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![macOS checks](https://github.com/masporfirio/organizador-ias/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/masporfirio/organizador-ias/actions/workflows/ci.yml) [![CodeQL](https://github.com/masporfirio/organizador-ias/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/masporfirio/organizador-ias/actions/workflows/codeql.yml)
 
 A skill serve para **qualquer tipo de IA, seja uma, duas ou mais**. Organize arquivos de assistentes de conversa, modelos locais, agentes de programação ou geradores de mídia. Você pode usar só as regras, executar o auditor de leitura ou compilar o aplicativo opcional para macOS.
 
 **Primeira visita?** [Baixe o projeto](#5-download-pelo-github) e [execute os testes de exemplo](#11-auditoria-e-interpretação-dos-resultados). Para experimentar, você não precisa do Codex, de arquivos pessoais ou de um serviço em segundo plano.
 
-[Configurar o aplicativo macOS](#aplicativo-opcional-para-macos) · [Instalar só a skill](#6-instalação-no-codex)
+[Configurar o aplicativo macOS](#aplicativo-opcional-para-macos) · [Instalar só a skill](#6-instalação-no-codex) · [Segurança](SECURITY.md) · [Histórico de alterações](CHANGELOG.md)
 
 **Sumário**
 
@@ -321,6 +321,8 @@ shasum -a 256 "$HOME/Downloads/Codex-Trabalho-DNS.pdf" "$HOME/Documents/IAs/Code
 4. **Sem o aplicativo**, copie pelo Finder uma origem verificada para um nome livre na categoria desejada. Cancele qualquer substituição. Reabra a cópia e compare os hashes. O auditor não restaura arquivos nem registra cópias manuais. Nunca edite o índice ou o estado para ocultar um aviso.
 
 ## 13. Segurança e privacidade
+
+Os testes automáticos usam dados temporários. [Verifique a origem do código](SECURITY.md#verify-the-source) ou [relate uma vulnerabilidade em particular](https://github.com/masporfirio/organizador-ias/security/advisories/new). A imagem de teste é descartada. O DMG continua em rascunho.
 
 - O auditor Python trabalha localmente e não faz requisições de rede. Confira o acesso do assistente antes de compartilhar resultados em uma conversa. Oculte caminhos pessoais e nunca publique credenciais, registros privados ou históricos de conversas.
 - Conceda somente o acesso necessário à verificação. Evite privilégios de administrador. Um link simbólico aponta para o original. Mantenha um backup independente e teste a restauração antes de reorganizar arquivos.

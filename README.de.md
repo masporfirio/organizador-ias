@@ -2,13 +2,13 @@
 
 [English](README.md) · [Português (Brasil)](README.pt-BR.md) · **Deutsch**
 
-[![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE) [![macOS checks](https://github.com/masporfirio/organizador-ias/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/masporfirio/organizador-ias/actions/workflows/ci.yml) [![CodeQL](https://github.com/masporfirio/organizador-ias/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/masporfirio/organizador-ias/actions/workflows/codeql.yml)
 
 Der Skill eignet sich **für jede Art von KI, ob du eine, zwei oder mehrere nutzt**. Ordne Dateien aus Chats, lokalen Modellen, Programmierassistenten oder Mediengeneratoren. Nutze die Ablageregeln allein, starte das Prüfprogramm im Lesemodus oder kompiliere die optionale macOS-App.
 
 **Zum ersten Mal hier?** [Projekt herunterladen](#5-download-über-github) und [Beispieltests ausführen](#11-prüfung-und-auswertung). Die Tests funktionieren ohne Codex, persönliche Dateien oder Hintergrunddienst.
 
-[macOS-App einrichten](#optionale-macos-app) · [Nur den Skill installieren](#6-installation-in-codex)
+[macOS-App einrichten](#optionale-macos-app) · [Nur den Skill installieren](#6-installation-in-codex) · [Sicherheit](SECURITY.md) · [Änderungen](CHANGELOG.md)
 
 **Inhalt**
 
@@ -321,6 +321,8 @@ shasum -a 256 "$HOME/Downloads/Codex-Trabalho-DNS.pdf" "$HOME/Documents/IAs/Code
 4. **Ohne App** kopierst du eine geprüfte Quelle im Finder unter einem freien Namen in die passende Kategorie. Brich jeden Ersetzungsvorgang ab. Öffne die Kopie erneut und vergleiche die Hashwerte. Das Prüfprogramm kann weder Dateien wiederherstellen noch manuelle Kopien registrieren. Ändere Index und Statusdateien nie, um Warnungen auszublenden.
 
 ## 13. Sicherheit und Datenschutz
+
+Die automatisierten Tests verwenden temporäre Daten. [Prüfe die Herkunft des Quellcodes](SECURITY.md#verify-the-source) oder [melde eine Sicherheitslücke vertraulich](https://github.com/masporfirio/organizador-ias/security/advisories/new). Das Test-Image wird verworfen. Das DMG bleibt ein Entwurf.
 
 - Das Python-Programm liest lokal und sendet keine Netzwerkanfragen. Prüfe die Zugriffsrechte des Assistenten, bevor du Ergebnisse in einem Chat teilst. Entferne persönliche Pfade und veröffentliche keine Zugangsdaten, privaten Protokolle oder Chatverläufe.
 - Gewähre nur die benötigten Zugriffe und vermeide Administratorrechte. Ein symbolischer Link verweist auf das Original. Bewahre eine unabhängige Sicherung auf und teste vor dem Umordnen die Wiederherstellung.
